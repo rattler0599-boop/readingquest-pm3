@@ -1,0 +1,1394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ReadingQuest PM3 Countdown — Full Game Mode</title>
+<style>
+:root{
+  --navy:#0f2744; --navy2:#163a63; --gold:#f3c94d; --gold2:#ffd86b; --teal:#20b4c1; --green:#2fc46f; --violet:#7a63ff;
+  --ink:#1f2b38; --line:#d7e2ef; --paper:#fbfdff; --bg:#eef5fb; --soft:#f7fbff; --danger:#d94d4d; --warn:#fff29a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#091626,#10243f 18%,var(--bg) 18%,var(--bg) 100%);color:#fff}
+.hidden{display:none !important}
+.wrap{max-width:1380px;margin:0 auto}
+.top{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,var(--navy),var(--navy2));padding:14px 18px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.brand{font-size:26px;font-weight:800}
+.sub{font-size:13px;opacity:.95;margin-top:4px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.card{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.08)}
+.hero{max-width:1180px;margin:28px auto;padding:28px}
+h1,h2,h3{margin:0 0 8px;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:700;color:#456;margin-bottom:6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #c9d8ea;border-radius:12px;background:#fbfdff;font-size:15px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid2{display:grid;grid-template-columns:1.16fr .84fr;gap:18px}
+.textGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scoreGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.btn{border:none;border-radius:14px;padding:12px 16px;font-size:14px;font-weight:800;cursor:pointer;transition:.15s transform,.15s box-shadow,.15s opacity}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#222}
+.teal{background:linear-gradient(135deg,#1bc5c0,var(--teal));color:#fff}
+.green{background:linear-gradient(135deg,#40d07b,var(--green));color:#fff}
+.violet{background:linear-gradient(135deg,#8c6dff,var(--violet));color:#fff}
+.gray{background:#eef3f8;color:#234}
+.tagRow,.avatarRow,.smallRow,.missionNav,.shopRow,.legend{display:flex;gap:8px;flex-wrap:wrap}
+.tag,.smallchip,.legend span{background:#eef7ff;border:1px solid #c9def3;color:#214d78;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
+.info{margin-top:16px;background:#f7fbff;border:1px solid #d8e7f5;padding:14px;border-radius:14px;color:#345;line-height:1.65}
+.heroGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.portal{padding:18px;border:1px solid #d7e2ef;border-radius:18px;background:#fbfdff}
+.avatarTile{padding:12px 14px;border-radius:16px;border:1px solid #d6e1ef;background:#fff;cursor:pointer;font-weight:800;min-width:120px;text-align:center;transition:.15s}
+.avatarTile:hover{transform:translateY(-2px)}
+.avatarTile.active{background:linear-gradient(135deg,#fef3c0,#fff7da);border-color:#efc85d;box-shadow:0 0 0 3px rgba(243,201,77,.18)}
+.missionTileGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.missionTile{border:1px solid #d7e2ef;border-radius:18px;padding:14px;background:#fbfdff;color:#23364d}
+.missionTile.active{border-color:#efc85d;box-shadow:0 0 0 3px rgba(243,201,77,.18)}
+.miniStat{font-size:12px;color:#466;margin-bottom:4px}
+.main{padding:18px}
+.panel{padding:18px;min-height:730px;display:flex;flex-direction:column}
+.questionPanel{position:sticky;top:104px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#678;margin-bottom:6px}
+.anchor{background:linear-gradient(180deg,#fffaf0,#fff);border:2px solid #f0d18a;border-radius:18px;padding:16px}
+.anchor ul{margin:8px 0 0 20px;line-height:1.7;color:#543}
+.toolbox,.leaderCard,.passageCard,.bank,.dropwrap,.challengeCard{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:12px}
+.challengeBar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.challengeCard b{display:block;color:var(--navy);font-size:16px}
+.challengeCard span{display:block;font-size:12px;color:#567;margin-top:4px}
+.toolbarBtn{padding:8px 10px;border-radius:10px;border:1px solid #cfdced;background:#fff;cursor:pointer;font-weight:800;font-size:12px}
+.toolbarBtn.active{background:#ebf5ff;border-color:#4d8ed5}
+.passage{white-space:pre-line;line-height:1.85;max-height:470px;overflow:auto;color:#203244;font-size:15px;padding-right:6px}
+mark.userHi{background:#ffe27a;padding:0 2px}
+.uLine{text-decoration:underline 2px solid #2f73cc;text-underline-offset:2px}
+.progress{display:flex;gap:6px;margin:10px 0 14px}
+.dot{height:8px;flex:1;border-radius:999px;background:#dbe5f0}
+.dot.active{background:var(--gold)}
+.dot.done{background:var(--green)}
+.stem{font-size:24px;font-weight:800;line-height:1.42;color:var(--navy);margin-bottom:12px;white-space:pre-line}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid #d2deec;background:var(--paper);margin-bottom:10px;cursor:pointer;transition:.15s}
+.choice:hover{background:#f2f8ff;border-color:#92afd0}
+.choice.sel{background:#ebf5ff;border-color:#4d8ed5}
+.choice.good{background:#eefcf4;border-color:#95d1a6}
+.choice.bad{background:#fff1f1;border-color:#efb4b4}
+.letter{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#e8eef8;display:flex;align-items:center;justify-content:center;font-weight:800}
+.feedback{margin-top:12px;padding:14px;border-radius:14px;line-height:1.65}
+.feedback.good{background:#eefcf4;color:#245539;border:1px solid #c0e6cb}
+.feedback.bad{background:#fff3f3;color:#7b2f2f;border:1px solid #efc8c8}
+.feedback.tip{background:#f7fbff;color:#28435f;border:1px solid #d8e8f8}
+.sticky{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%);padding-top:16px;margin-top:auto}
+.section{max-width:1240px;margin:22px auto;padding:0 18px}
+.stage{padding:24px}
+.buildGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sectionTitle{font-size:13px;font-weight:800;color:#32516f;text-transform:uppercase;margin:12px 0 10px}
+.bankitem{padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer}
+.bankitem.used{opacity:.45}
+.slot{min-height:62px;padding:10px;border:2px dashed #bfd4e8;border-radius:14px;background:#f9fcff;margin-bottom:10px;color:#234}
+.slot strong{display:block;font-size:12px;text-transform:uppercase;color:#32516f;margin-bottom:6px}
+.preview{border:2px dashed #bfd4e8;border-radius:14px;padding:14px;background:#f9fcff;min-height:120px;color:#234;white-space:pre-line}
+.results{max-width:1100px;margin:26px auto;padding:28px}
+.big{font-size:56px;font-weight:800;color:#0f2744;text-align:center}
+.scoreCard{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.scoreCard b{display:block;color:#0f2744;font-size:26px}
+.modelEssay{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:18px;line-height:1.9;color:#1f2b38}
+.track{margin-top:16px;text-align:left;background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:Consolas,monospace;white-space:pre-wrap}
+.toast{position:fixed;right:18px;bottom:18px;background:#173b67;color:#fff;padding:12px 14px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.2s;z-index:60}
+.toast.show{opacity:1;transform:translateY(0)}
+.countdownGlow{animation:pulse 1s infinite}
+.rewardBurst{font-weight:800;color:#1b6f3a;margin-top:8px;min-height:22px}
+.combo{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff7da;border:1px solid #efc85d;color:#7f5a00;font-size:12px;font-weight:800}
+.leaderRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e6eef6;font-size:14px}
+.leaderRow:last-child{border-bottom:none}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:55}
+.confetti-piece{position:absolute;top:-20px;width:10px;height:16px;opacity:.92;animation:fall linear forwards}
+.spark{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:56}
+.spark-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffd86b;animation:spark 700ms ease-out forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(680deg);opacity:.25}}
+@keyframes spark{0%{transform:scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.5);opacity:0}}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+.hudPolish{display:grid;grid-template-columns:1.2fr .55fr .8fr;gap:12px;margin-top:12px;align-items:center}
+.rankTrackCard,.streakFireCard,.nextRewardCard{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 12px;color:#fff;backdrop-filter:blur(2px)}
+.rankTrackTop{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;margin-bottom:8px;flex-wrap:wrap}
+.rankTrackBar{height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.rankTrackFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd86b,#20b4c1,#7a63ff);box-shadow:0 0 16px rgba(255,216,107,.45);transition:width .35s ease}
+.streakChip.hot,.streakFireCard.hot{box-shadow:0 0 0 1px rgba(255,216,107,.22),0 0 24px rgba(255,170,67,.3)}
+.streakChip.blaze,.streakFireCard.blaze{box-shadow:0 0 0 1px rgba(255,216,107,.28),0 0 28px rgba(255,122,69,.38);animation:pulse 1s infinite}
+.fireLabel{font-size:12px;font-weight:800;margin-bottom:8px}
+.fireDots{display:flex;gap:6px}
+.fireDots span{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.15);transition:.25s ease}
+.fireDots span.on{background:linear-gradient(90deg,#ffd86b,#ff7d43);box-shadow:0 0 14px rgba(255,175,74,.4)}
+.nextRewardCard{font-size:12px;font-weight:800;line-height:1.35}
+.xpFloatLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
+.xpFloat{position:absolute;right:7vw;top:20vh;font-weight:900;font-size:28px;color:#0f2744;background:linear-gradient(135deg,#fff7d8,#ffe38a);border:2px solid #efc85d;border-radius:999px;padding:8px 16px;box-shadow:0 12px 24px rgba(15,39,68,.18);animation:xpRise .95s ease forwards}
+.questionHero{position:relative;overflow:hidden}
+.questionHero:before{content:'';position:absolute;inset:-40% auto auto -25%;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,216,107,.25),rgba(255,216,107,0));pointer-events:none}
+.choice::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,216,107,0);transition:.2s ease}
+.choice{position:relative}
+.choice:hover::after,.choice.sel::after{box-shadow:inset 0 0 0 2px rgba(255,216,107,.45)}
+.feedback b{font-size:18px}
+.results.victoryGlow{box-shadow:0 0 0 2px rgba(255,216,107,.22),0 18px 40px rgba(15,39,68,.14)}
+.big.victory{background:linear-gradient(135deg,#0f2744,#215e99);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scoreCard b.pop{animation:pulse .55s ease}
+@keyframes xpRise{0%{transform:translateY(12px) scale(.7);opacity:0}15%{opacity:1}100%{transform:translateY(-48px) scale(1);opacity:0}}
+
+@media (max-width:1080px){
+  .hudPolish{grid-template-columns:1fr}
+
+  .grid3,.heroGrid,.grid2,.textGrid,.buildGrid,.scoreGrid,.missionTileGrid,.challengeBar{grid-template-columns:1fr}
+  .questionPanel{position:static}
+  .panel{min-height:auto}
+}
+
+/* mission refresh */
+.missionStage{display:grid;grid-template-columns:1.1fr 0.9fr;gap:16px;align-items:start}
+.readingTopBar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.compactAnchor{padding:10px 14px;background:linear-gradient(180deg,#fffdf6,#fff);border-color:#f2dd98}
+.compactAnchor ul{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;list-style:none;padding:0}
+.compactAnchor li{position:relative;padding-left:24px;color:#59452f;font-size:14px;line-height:1.35;font-weight:700}
+.compactAnchor li:before{content:"✨";position:absolute;left:0;top:0}
+.gameFocus{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0 10px}
+.focusPill{border:1px solid #d6e7f8;border-radius:16px;background:linear-gradient(135deg,#f8fcff,#eef7ff);padding:12px 14px;color:#234;min-height:72px;display:flex;flex-direction:column;justify-content:center}
+.focusPill b{display:block;color:var(--navy);font-size:14px;margin-bottom:4px}
+.missionNav{margin:10px 0 12px}
+.missionNav .toolbarBtn{padding:10px 12px;font-size:13px;border-radius:12px}
+.missionNav .toolbarBtn.active{box-shadow:0 0 0 3px rgba(77,142,213,.12)}
+.textGrid.tight{gap:10px;align-items:stretch}
+.passageCard{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.passageHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(135deg,#f8fcff,#eef6ff);border-bottom:1px solid #d8e6f3}
+.passageHead .smallchip{background:#fff}
+.passageTag{font-size:13px;font-weight:800;color:#31506d}
+.passage{line-height:1.72;height:520px;max-height:520px;min-height:520px;overflow:auto;color:#203244;font-size:17px;padding:16px 18px 18px;background:#fff}
+.questionPanel{position:sticky;top:98px;height:fit-content;align-self:start;border-left:none;background:transparent;padding-left:8px}
+.questionHero{border:1px solid #d7e7f5;border-radius:18px;background:linear-gradient(135deg,#f7fbff,#eef7ff);padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.questionPanel .questionHero,.questionPanel .stem,.questionPanel #choices,.questionPanel #feedback,.questionPanel .sticky{background:#fff;border:1px solid #dce8f5;border-radius:22px;box-shadow:0 18px 40px rgba(15,39,68,.10)}
+.questionPanel .questionHero{padding:16px 16px 14px;margin-bottom:12px;background:linear-gradient(135deg,#ffffff,#f4f9ff)}
+.questionPanel .stem{padding:18px 18px 8px;margin:0 0 12px;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+.questionPanel #choices{padding:14px 14px 2px;margin-bottom:12px;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+.questionPanel #feedback{padding:16px;margin-bottom:12px}
+.questionPanel .sticky{padding:14px;background:linear-gradient(180deg,#ffffff,#f7fbff)}
+.questionPanel .sticky .btn{box-shadow:0 12px 28px rgba(32,180,193,.22)}
+
+.questionHeroTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.questionBadge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid #d6e5f3;color:#234;font-size:13px;font-weight:800}
+.timerBadge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:linear-gradient(135deg,#fff7d8,#ffe9a4);border:1px solid #efc85d;color:#624500;font-size:13px;font-weight:800}
+.progress{margin:0 0 8px}
+.toolbox{padding:0;border:none;background:transparent}
+.toolbox b{color:var(--navy)}
+.missionMiniStats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.missionMiniStats .smallchip{background:#fff}
+.rewardBurst{font-size:13px;min-height:20px}
+.stem{font-size:32px;line-height:1.22;margin:14px 0 14px}
+.choice{padding:16px 16px 16px 14px;border-radius:18px;margin-bottom:12px;box-shadow:0 4px 14px rgba(16,36,63,.04)}
+.choice:hover{transform:translateY(-1px) scale(1.01)}
+.choice.sel{background:linear-gradient(135deg,#eff7ff,#dff0ff)}
+.choice.good{background:linear-gradient(135deg,#effcf4,#e3f9ea)}
+.choice.bad{background:linear-gradient(135deg,#fff5f5,#ffe9e9)}
+.letter{width:40px;height:40px;flex:0 0 40px;border-radius:14px;font-size:18px;background:linear-gradient(135deg,#edf3fb,#dfe9f7)}
+.answerLead{font-size:18px;line-height:1.42;font-weight:700;color:#22354b}
+.feedback{font-size:16px}
+.sticky{padding-top:12px}
+.sticky .btn{width:100%;font-size:20px;padding:16px 18px;border-radius:18px;box-shadow:0 10px 24px rgba(32,180,193,.18)}
+.panel{padding:14px;min-height:0;display:flex;flex-direction:column}
+.main{padding:14px}
+.energyFlash{animation:pulse 900ms ease-in-out 2}
+.choicePulse{animation:pulse 500ms ease-in-out 1}
+@media (max-width:1200px){.missionStage{grid-template-columns:1fr}.questionPanel{position:static;border-left:none;padding-left:0}.passage{min-height:360px;max-height:420px;height:auto}.compactAnchor ul,.gameFocus{grid-template-columns:1fr}}
+@media (max-width:700px){.stem{font-size:26px}.passage{font-size:16px}.questionHeroTop{flex-direction:column;align-items:flex-start}.readingTopBar{gap:6px}.xpFloat{right:4vw;top:18vh;font-size:22px}}
+
+.modeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.modeCard{padding:12px 14px;border:1px solid #d6e1ef;border-radius:16px;background:#fff;cursor:pointer;font-weight:800;color:#234;transition:.15s}
+.modeCard.active{background:linear-gradient(135deg,#eef7ff,#fff7da);border-color:#efc85d;box-shadow:0 0 0 3px rgba(243,201,77,.18)}
+.compBox{margin-top:12px;padding:12px;border:1px solid #d7e2ef;border-radius:14px;background:#f8fbff}
+.readBtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.readBtn{padding:8px 10px;border-radius:10px;border:1px solid #cfdced;background:#fff;cursor:pointer;font-weight:800;font-size:12px}
+.raceBar{height:12px;border-radius:999px;background:#e3edf8;overflow:hidden;margin-top:8px}
+.raceFill{height:100%;width:0%;background:linear-gradient(135deg,#ffd86b,#20b4c1);transition:width .3s ease}
+.raceLabel{font-size:12px;font-weight:800;color:#31506d;margin-top:6px}
+body.lite-mode .passage{font-size:19px;line-height:1.84}
+body.lite-mode .stem{font-size:36px}
+body.lite-mode .choice .answerLead, body.lite-mode .choice div:last-child{font-size:20px;line-height:1.5}
+body.lite-mode .compactAnchor li{font-size:15px}
+body.lite-mode .questionBadge, body.lite-mode .timerBadge, body.lite-mode .smallchip{font-size:14px}
+body.comp-mode .top{box-shadow:0 14px 28px rgba(122,99,255,.22)}
+@media (max-width:1080px){
+  .hudPolish{grid-template-columns:1fr}
+.modeRow{grid-template-columns:1fr}.body.lite-mode .stem{font-size:30px}}
+
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <div class="brand">🚀 ReadingQuest™ PM3 Countdown — Full Game Mode</div>
+    <div class="sub">High-energy mission flow • reluctant-reader friendly • same stable screen structure</div>
+    <div class="hud">
+      <div class="chip">⭐ XP: <span id="xp">0</span></div>
+      <div class="chip streakChip" id="streakChip">🔥 Streak: <span id="streak">0</span></div>
+      <div class="chip">🏅 Rank: <span id="rank">Explorer</span></div>
+      <div class="chip">📈 Reading: <span id="progressText">0/8</span></div>
+      <div class="chip">🧭 Path: <span id="path">On-Level</span></div>
+      <div class="chip">⏱️ Time: <span id="timer">00:00</span></div>
+      <div class="chip">💎 Power: <span id="powerMeter">Calm Start</span></div>
+    </div>
+    <div class="hudPolish">
+      <div class="rankTrackCard">
+        <div class="rankTrackTop">
+          <span id="rankTrackLabel">Explorer → Explorer+</span>
+          <span id="rankTrackText">0 XP to next rank</span>
+        </div>
+        <div class="rankTrackBar"><div class="rankTrackFill" id="rankTrackFill"></div></div>
+      </div>
+      <div class="streakFireCard" id="streakFireCard">
+        <div class="fireLabel" id="streakFireLabel">Calm Start</div>
+        <div class="fireDots">
+          <span id="fire1"></span><span id="fire2"></span><span id="fire3"></span>
+        </div>
+      </div>
+      <div class="nextRewardCard" id="nextRewardCard">🎁 2 correct in a row unlocks a burst.</div>
+    </div>
+  </div>
+</div>
+
+<div id="landing" class="wrap">
+  <div class="card hero">
+    <div class="heroGrid">
+      <div class="portal">
+        <h1>PM3 Countdown Mission Portal</h1>
+        <p style="color:#345;line-height:1.7">Choose your player style, launch a mission, read two texts, prove your answers with evidence, build your response, and finish with a victory screen that feels like a game.</p>
+        <div class="grid3">
+          <div><label>Student Name</label><input id="studentName" placeholder="Enter first name" /></div>
+          <div><label>Grade Level</label><select id="gradeSelect"><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option></select></div>
+          <div><label>Mission</label><select id="missionSelect"></select></div>
+        </div>
+
+        <div class="sectionTitle">Choose Your Game Mode</div>
+        <div class="modeRow" id="modeRow">
+          <div class="modeCard active" data-mode="standard" onclick="selectMode('standard')">🎮 Standard Game<br><span style="font-weight:600;font-size:12px;color:#567">Full challenge + game flow</span></div>
+          <div class="modeCard" data-mode="lite" onclick="selectMode('lite')">🌟 3rd Grade Lite<br><span style="font-weight:600;font-size:12px;color:#567">Bigger text + read-aloud help</span></div>
+          <div class="modeCard" data-mode="competition" onclick="selectMode('competition')">🏁 Competition Mode<br><span style="font-weight:600;font-size:12px;color:#567">Race the board + beat a rival</span></div>
+        </div>
+        <div class="compBox hidden" id="compBox">
+          <div class="grid2" style="grid-template-columns:1fr 1fr;gap:12px">
+            <div><label>Team / Group Name</label><input id="teamName" placeholder="Ex: Rockets" /></div>
+            <div><label>Competition Goal</label><select id="compGoal"><option value="rival">Beat the rival score</option><option value="streak">Build the longest streak</option><option value="speed">Score + speed challenge</option></select></div>
+          </div>
+        </div>
+
+        <div class="sectionTitle">Choose Your Player Style</div>
+        <div class="avatarRow" id="avatarRow"></div>
+
+        <div class="tagRow">
+          <span class="tag">Countdown energy</span>
+          <span class="tag">XP + streaks</span>
+          <span class="tag">Friendly retries</span>
+          <span class="tag">Mini reward bursts</span>
+          <span class="tag">Reluctant-reader safe</span>
+        </div>
+
+        <div class="missionTileGrid" id="missionLobby"></div>
+
+        <div class="info">
+          <b>How this version boosts engagement</b><br>
+          1. Every correct answer fills momentum.<br>
+          2. Streaks unlock stronger praise and more XP.<br>
+          3. Misses trigger coaching, not shame.<br>
+          4. The mission ends with a reward-style results screen.
+        </div>
+
+        <div style="margin-top:16px"><button class="btn gold" id="beginBtn">🚀 Begin Mission</button></div>
+      </div>
+
+      <div class="portal">
+        <h3>Mission Challenge Board</h3>
+        <div class="challengeBar">
+          <div class="challengeCard"><b>Mission Goal</b><span>Beat the countdown and grow your score.</span></div>
+          <div class="challengeCard"><b>Player Boost</b><span id="avatarBoost">Choose a player style to see your boost.</span></div>
+          <div class="challengeCard"><b>Win Feeling</b><span>Every streak lights up the board and boosts energy.</span></div>
+        </div>
+        <div class="leaderCard">
+          <div class="kicker">Sample Hall of Fame</div>
+          <div id="leaderBoardLanding"></div>
+          <div class="raceBar"><div class="raceFill" id="landingRaceFill"></div></div>
+          <div class="raceLabel" id="landingRaceLabel">Beat 120 XP to top the board.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="readingScreen" class="wrap hidden">
+  <div class="card main missionStage grid2">
+    <div class="panel">
+      <div class="kicker" id="missionKicker"></div>
+      <h2 id="missionTitle"></h2>
+      <div class="readingTopBar">
+        <span class="smallchip" id="missionChip"></span>
+        <span class="smallchip" id="skillChip"></span>
+        <span class="smallchip" id="playerChip"></span>
+        <span class="smallchip" id="energyChip">Energy: 0%</span>
+      </div>
+
+      <div class="gameFocus">
+        <div class="focusPill"><b>🎯 Mission Goal</b><span>Find the big idea both texts prove.</span></div>
+        <div class="focusPill"><b>🔥 Streak Power</b><span id="comboText">Pick the best answer to start your streak.</span></div>
+        <div class="focusPill"><b>🎁 Next Reward</b><span id="rewardGoal">2 correct in a row unlocks a burst.</span></div>
+      </div>
+
+      <div class="anchor compactAnchor">
+        <ul id="anchorList"></ul>
+      </div>
+
+      <div class="missionNav">
+        <button class="toolbarBtn active" id="highlightBtn" onclick="setMode('highlight')">🖍 Highlight</button>
+        <button class="toolbarBtn" id="underlineBtn" onclick="setMode('underline')">✏️ Underline</button>
+        <button class="toolbarBtn" onclick="setMode('clear')">🧽 Clear</button>
+      </div>
+      <div class="readBtns">
+        <button class="readBtn" onclick="readPassage('A')">🔊 Read Text A</button>
+        <button class="readBtn" onclick="readPassage('B')">🔊 Read Text B</button>
+        <button class="readBtn" onclick="stopReading()">⏹ Stop Audio</button>
+      </div>
+
+      <div class="textGrid tight" style="margin-top:10px">
+        <div class="passageCard">
+          <div class="passageHead"><span class="smallchip">Text A</span><span class="passageTag">Read for the big idea</span></div>
+          <div class="passage selectable" id="passageA"></div>
+        </div>
+        <div class="passageCard">
+          <div class="passageHead"><span class="smallchip">Text B</span><span class="passageTag">Look for repeated clues</span></div>
+          <div class="passage selectable" id="passageB"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel questionPanel">
+      <div class="questionHero">
+        <div class="questionHeroTop">
+          <div class="questionBadge">🚀 <span id="questionCount">Question 1 of 8</span></div>
+          <div class="timerBadge">⏱ <span id="timerMsg">Read carefully before answering.</span></div>
+        </div>
+        <div class="progress" id="dots"></div>
+        <div class="missionMiniStats">
+          <span class="smallchip">🔥 Streak: <span id="masteryCount">0</span>/3</span>
+          <span class="smallchip">🧭 Path: <span id="adaptiveLevel">On-Level</span></span>
+          <span class="smallchip">🛟 Retries: <span id="retryCount">0</span></span>
+        </div>
+        <div class="rewardBurst" id="rewardBurst"></div>
+      </div>
+      <div class="stem" id="stem"></div>
+      <div id="choices"></div>
+      <div id="feedback" class="hidden"></div>
+      <div class="sticky"><button class="btn teal" id="nextBtn" disabled>Check Answer</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="builderScreen" class="section hidden">
+  <div class="card stage">
+    <div class="kicker">Guided Essay Build</div>
+    <h2>Build Your Strongest Response</h2>
+    <div class="info" id="promptBox"></div>
+    <div class="buildGrid">
+      <div class="bank">
+        <div class="sectionTitle">Introduction Bank</div><div id="bank-intro"></div>
+        <div class="sectionTitle">Body Paragraph 1 Bank</div><div id="bank-body1"></div>
+        <div class="sectionTitle">Body Paragraph 2 Bank</div><div id="bank-body2"></div>
+        <div class="sectionTitle">Conclusion Bank</div><div id="bank-conclusion"></div>
+      </div>
+      <div class="dropwrap">
+        <div class="slot" id="slot-intro"><strong>Introduction</strong></div>
+        <div class="slot" id="slot-body1"><strong>Body Paragraph 1</strong></div>
+        <div class="slot" id="slot-body2"><strong>Body Paragraph 2</strong></div>
+        <div class="slot" id="slot-conclusion"><strong>Conclusion</strong></div>
+        <div class="preview" id="essayPreview">Build your response here.</div>
+      </div>
+    </div>
+    <div class="sticky"><button class="btn violet" id="essayNext" disabled>Go to Grammar →</button></div>
+  </div>
+</div>
+
+<div id="grammarScreen" class="section hidden">
+  <div class="card stage">
+    <div class="kicker">Grammar + Language Power-Up</div>
+    <h2>Finish Strong</h2>
+    <div class="stem" id="gStem"></div>
+    <div id="gChoices"></div>
+    <div id="gFeedback" class="hidden"></div>
+    <div class="sticky"><button class="btn green" id="gNext" disabled>Check Answer</button></div>
+  </div>
+</div>
+
+<div id="resultsScreen" class="wrap hidden">
+  <div class="card results">
+    <h2 id="resultsTitle">Mission Results</h2>
+    <div class="big" id="bigReadingScore">0/8</div>
+    <p id="resultCopy" style="color:#345;line-height:1.7;text-align:center;margin:6px auto 18px;max-width:760px"></p>
+
+    <div class="scoreGrid">
+      <div class="scoreCard"><b id="rXP">0</b>XP Earned</div>
+      <div class="scoreCard"><b id="rStreak">0</b>Best Streak</div>
+      <div class="scoreCard"><b id="rLang">0/4</b>Grammar</div>
+      <div class="scoreCard"><b id="rRank">Explorer</b>Rank</div>
+      <div class="scoreCard"><b id="rFlag">No</b>Pace Flag</div>
+    </div>
+    <div class="leaderCard" style="margin-top:16px">
+      <div class="kicker">Competition Results</div>
+      <div id="compResults">Competition mode not active for this run.</div>
+    </div>
+
+    <div style="margin-top:22px">
+      <h3>Your Built Response</h3>
+      <div class="modelEssay" id="studentEssay"></div>
+    </div>
+
+    <div style="margin-top:22px">
+      <h3>Mission Tracker</h3>
+      <div class="track" id="tracker"></div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn gold" id="copyTracker">📋 Copy Results</button>
+      <button class="btn green" id="restart">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confetti hidden" id="confetti"></div>
+<div class="spark hidden" id="spark"></div>
+<div class="xpFloatLayer" id="xpFloatLayer"></div>
+
+<script>
+const AVATARS = [
+  {id:'sprinter', icon:'⚡', name:'Speed Sprinter', boost:'Fast starts, confident pace.'},
+  {id:'detective', icon:'🕵️', name:'Proof Detective', boost:'Loves finding the strongest evidence.'},
+  {id:'champion', icon:'🏆', name:'Mission Champion', boost:'Big finish energy and streak focus.'},
+  {id:'builder', icon:'🧩', name:'Idea Builder', boost:'Strong at putting ideas together.'}
+];
+
+const MISSIONS = [
+  {
+    id:'m1',
+    title:'Mission 1 — Central Idea Countdown',
+    skill:'Central Idea',
+    grade_band:'Grades 3–5',
+    anchor:[
+      'Read both texts closely before answering.',
+      'Look for the big idea the text keeps building.',
+      'Choose the answer that best fits the whole text, not one detail.',
+      'Use the strongest supporting evidence when asked.'
+    ],
+    texts:{
+      A:`Text A: The Garden That Grew Back
+
+At first, the school garden looked too damaged to save. Tall weeds covered the paths, many plants had dried out, and the wooden signs were faded. Some students thought the space should be left alone because fixing it would take too much time.
+
+Instead, a small group of students and teachers made a plan. They returned after school each week to pull weeds, water the soil, and replace broken signs. The work took several weeks, and progress was sometimes slow, but the students kept returning even when the garden still looked messy.
+
+By the end of the month, butterflies returned, vegetables began to grow, and classes used the space for science lessons. The garden changed because people worked steadily over time instead of giving up after the first day.`,
+      B:`Text B: The Park Clean-Up Habit
+
+Years ago, the neighborhood park had become littered with bottles, wrappers, and broken benches. Families visited less often because the park no longer felt welcoming. At first, a few volunteers gathered to clean the area for one Saturday morning.
+
+After the first clean-up, the group realized that one day of work would not be enough. They decided to meet again the next week. Soon, more neighbors joined the effort. Local businesses donated gloves, paint, and garbage bags. The clean-up became a regular habit instead of a one-time event.
+
+Over time, the park looked brighter and safer. Families returned for picnics and games, and children used the open field again. The park improved because people worked together again and again over time.`
+    },
+    questions:[
+      {stem:'What central idea is shared by both texts?',choices:[
+        'Steady teamwork over time can improve places that once seemed difficult to fix.',
+        'Outdoor projects are easy once a few supplies are donated.',
+        'Community spaces only improve when adults do all of the work.',
+        'Gardens and parks matter mainly because they are beautiful to look at.'
+      ],answer:0,coach:'Look for the idea both texts repeat across the beginning, middle, and end. The best answer should fit both places, not just one detail.'},
+      {stem:'Part B\nWhich TWO details best support the answer to Part A?',choices:[
+        'The students kept returning to water plants and remove weeds even when progress was slow.',
+        'Some students thought the garden should be left alone.',
+        'The clean-up became a habit instead of a one-time event.',
+        'Local businesses donated gloves, paint, and garbage bags.'
+      ],answer:[0,2],multi:true,coach:'Choose the details that prove repeated effort over time. One correct detail comes from each text.'},
+      {stem:'What is the central idea of Text A?',choices:[
+        'The school garden improved because students and teachers worked steadily to restore it.',
+        'Science lessons are always better outside than inside a classroom.',
+        'The garden changed mainly because butterflies returned.',
+        'School gardens only work when every student enjoys gardening.'
+      ],answer:0,coach:'Ask yourself what the whole text says happened and why it happened.'},
+      {stem:'Which sentence from Text A best supports the central idea?',choices:[
+        '“At first, the school garden looked too damaged to save.”',
+        '“The work took several weeks, and progress was sometimes slow, but the students kept returning...”',
+        '“The wooden signs were faded.”',
+        '“Classes used the space for science lessons.”'
+      ],answer:1,coach:'Pick the sentence that best explains why the garden changed, not just what the garden looked like.'},
+      {stem:'What is the central idea of Text B?',choices:[
+        'The park improved because community members worked together over time.',
+        'Businesses are mainly responsible for fixing neighborhood parks.',
+        'Families stayed away from the park because it was too small.',
+        'Parks improve immediately after one clean-up day.'
+      ],answer:0,coach:'Think about the repeated action in Text B and how the park changed because of it.'},
+      {stem:'Which sentence from Text B best supports the central idea?',choices:[
+        '“At first, a few volunteers gathered to clean the area for one Saturday morning.”',
+        '“The clean-up became a regular habit instead of a one-time event.”',
+        '“Families returned for picnics and games...”',
+        '“Local businesses donated gloves...”'
+      ],answer:1,coach:'Find the sentence that clearly shows the work continued over time.'},
+      {stem:'How do the authors develop the same central idea in both texts?',choices:[
+        'Both authors show that repeated effort leads to visible change in a shared place.',
+        'Both authors explain that outdoor work is better than indoor learning.',
+        'Both authors compare students and adults doing the same jobs.',
+        'Both authors prove that donations matter more than teamwork.'
+      ],answer:0,coach:'The correct answer should explain what both authors do with their details, not just list one event.'},
+      {stem:'Which sentence best summarizes both texts?',choices:[
+        'Both texts show that patient effort from people working together can improve neglected places.',
+        'Both texts explain how to raise money for school and community projects.',
+        'Both texts focus on the tools needed for outdoor work.',
+        'Both texts describe why children like gardens and parks.'
+      ],answer:0,coach:'A summary should include the main shared idea without getting stuck on small details.'}
+    ],
+    prompt:'Write an expository response explaining the shared central idea in both texts and how each author supports it with evidence.',
+    essayBank:{
+      intro:[
+        'Both texts show that meaningful change can begin with small actions.',
+        'The authors develop a shared central idea about steady effort and teamwork.',
+        'Together, the texts explain that people can improve damaged spaces when they keep working over time.'
+      ],
+      body1:[
+        'Text A shows this idea through the students and teachers who returned each week to restore the garden.',
+        'The text explains that progress was slow, but the group kept returning instead of giving up.',
+        'This evidence supports the central idea because the garden changed through steady effort.'
+      ],
+      body2:[
+        'Text B develops the same idea by showing neighbors who cleaned the park again and again.',
+        'The clean-up became a habit rather than a one-time event, which helped the park improve.',
+        'This evidence strengthens the shared central idea because teamwork over time led to visible results.'
+      ],
+      conclusion:[
+        'In conclusion, both authors show that repeated effort can improve places that once seemed impossible to fix.',
+        'The texts make it clear that teamwork and persistence can create real change.'
+      ]
+    }
+  },
+  {
+    id:'m2',
+    title:'Mission 2 — Author’s Purpose Countdown',
+    skill:'Author’s Purpose',
+    grade_band:'Grades 3–5',
+    anchor:[
+      'Decide whether the author mainly informs or persuades.',
+      'Use details from the text to prove the purpose.',
+      'Look for facts and examples versus reasons meant to convince.',
+      'Explain how the author’s choices support the purpose.'
+    ],
+    texts:{
+      A:`Text A: The Value of a School Library
+
+A school library gives students much more than shelves of books. It offers a place to explore new topics, practice research skills, and discover stories they may not find elsewhere. Librarians also help students ask stronger questions and choose trustworthy sources.
+
+At Bayview Elementary, classes visit the library for reading lessons and project research. Students use library computers, hear book talks, and check out books to read at home. Teachers have noticed that regular library visits help students become more confident readers.
+
+The author includes these details to explain how libraries support learning in many ways.`,
+      B:`Text B: Protect Every School Library
+
+Imagine a school without a library. Students would lose a quiet place to read, teachers would have fewer resources for projects, and many children would miss the chance to discover books they truly enjoy. A library is not an extra feature. It is a necessary part of learning.
+
+Schools should continue to protect and strengthen their libraries. When leaders invest in libraries, students gain access to books, research support, and opportunities to grow. Every school deserves a strong library because every student deserves strong tools for learning.`
+    },
+    questions:[
+      {stem:'What is the author’s purpose in Text A?',choices:[
+        'to inform readers about how school libraries support learning',
+        'to persuade readers to donate money to libraries',
+        'to entertain readers with a story about school life',
+        'to compare libraries to computer labs'
+      ],answer:0,coach:'Look for facts and examples. Is the author mainly giving information or trying to convince you to act?'},
+      {stem:'Which detail from Text A best supports the author’s purpose?',choices:[
+        'Students use library computers, hear book talks, and check out books to read at home.',
+        'A library is not an extra feature.',
+        'Every school deserves a strong library.',
+        'Schools should continue to protect libraries.'
+      ],answer:0,coach:'Find the detail that sounds most like information and explanation rather than argument.'},
+      {stem:'What is the author’s purpose in Text B?',choices:[
+        'to persuade readers that schools should protect libraries',
+        'to inform readers about weekly library schedules',
+        'to compare libraries to classrooms',
+        'to describe how librarians organize books'
+      ],answer:0,coach:'Look for strong opinion language and reasons meant to convince the reader.'},
+      {stem:'Which sentence from Text B best supports the author’s purpose?',choices:[
+        '“Students would lose a quiet place to read...”',
+        '“Classes visit the library for reading lessons...”',
+        '“Students use library computers...”',
+        '“Teachers have noticed that regular library visits help students...”'
+      ],answer:0,coach:'Choose the sentence that sounds most convincing and opinion-driven.'},
+      {stem:'How do the two authors approach the topic differently?',choices:[
+        'One author informs with facts and examples, while the other persuades with reasons and strong language.',
+        'Both authors mainly entertain readers with stories.',
+        'Both authors give exact directions for library schedules.',
+        'One author argues against libraries while the other explains books.'
+      ],answer:0,coach:'Compare the authors’ methods. One explains; the other tries to convince.'},
+      {stem:'Which statement best summarizes both texts together?',choices:[
+        'Both texts focus on libraries, but they use different purposes to present the topic.',
+        'Both texts are stories about students in the same school.',
+        'Both texts explain how to organize a library.',
+        'Both texts argue that computers matter more than books.'
+      ],answer:0,coach:'Your answer should mention the shared topic and the difference in purpose.'},
+      {stem:'Which phrase best describes Text B?',choices:[
+        'opinion-based and persuasive',
+        'neutral and instructional',
+        'fictional and dramatic',
+        'step-by-step and procedural'
+      ],answer:0,coach:'Listen for opinion words and calls to value something.'},
+      {stem:'Why does the author of Text A include multiple examples?',choices:[
+        'to help readers understand the many ways libraries support learning',
+        'to prove libraries are better than classrooms',
+        'to ask schools for extra funding',
+        'to make the text more dramatic'
+      ],answer:0,coach:'Examples in an informative text are usually there to explain and teach.'}
+    ],
+    prompt:'Write an expository response explaining how the authors use different purposes to approach the topic of school libraries.',
+    essayBank:{
+      intro:[
+        'The two authors write about the same topic, but they do not use the same purpose.',
+        'One text informs readers, while the other tries to persuade them.',
+        'The authors reveal their purposes through details, examples, and word choice.'
+      ],
+      body1:[
+        'Text A is mainly written to inform readers about how libraries support learning.',
+        'The author gives examples such as research help, book talks, and weekly library visits.',
+        'These details help readers understand the topic clearly.'
+      ],
+      body2:[
+        'Text B is mainly written to persuade readers that schools should protect libraries.',
+        'The author uses strong language and reasons to convince readers that libraries matter.',
+        'This approach shows that the purpose is persuasion rather than simple explanation.'
+      ],
+      conclusion:[
+        'In conclusion, the authors use different purposes to present the same topic.',
+        'Their choices help readers either learn about libraries or feel convinced to protect them.'
+      ]
+    }
+  }
+];
+
+const GRAMMAR = [
+  {stem:'Which sentence uses a complete conjunction correctly?', choices:[
+    'The team kept working, and the garden improved.',
+    'The team kept working, because improved.',
+    'The team kept working or improved the garden because.',
+    'The team kept working, improved.'
+  ], answer:0},
+  {stem:'Which sentence uses the strongest evidence frame?', choices:[
+    'The text says stuff about the topic.',
+    'According to Text A, the students kept returning even when progress was slow.',
+    'There is some evidence somewhere.',
+    'The paragraph has many words.'
+  ], answer:1},
+  {stem:'Which conclusion sentence is strongest?', choices:[
+    'That is the end.',
+    'Both texts show that steady effort can create real change.',
+    'I am done writing now.',
+    'This was about places.'
+  ], answer:1},
+  {stem:'Which sentence is punctuated correctly?', choices:[
+    'Libraries help students learn, and they support research.',
+    'Libraries help students learn and, they support research.',
+    'Libraries help students, learn and they support research.',
+    'Libraries help students learn and they, support research.'
+  ], answer:0}
+];
+
+const APP = {
+  missionIndex:0,
+  avatarId:'sprinter',
+  qIndex:0,
+  score:0,
+  selected:[],
+  answered:false,
+  xp:0,
+  streak:0,
+  bestStreak:0,
+  mastery:0,
+  retryTokens:0,
+  path:'On-Level',
+  timerSeconds:0,
+  timerHandle:null,
+  questionStart:0,
+  fastFlags:0,
+  energy:0,
+  mode:'highlight',
+  readingQs:[],
+  grammarIndex:0,
+  grammarScore:0,
+  gSelected:null,
+  gAnswered:false,
+  slots:{intro:null,body1:null,body2:null,conclusion:null},
+  playMode:'standard',
+  teamName:'',
+  compGoal:'rival',
+  rivalXP:120,
+  rivalName:'Sky Rockets'
+};
+
+const screens = ['landing','readingScreen','builderScreen','grammarScreen','resultsScreen'];
+const byId = id => document.getElementById(id);
+const student = () => byId('studentName').value.trim() || 'Player';
+const mission = () => MISSIONS[APP.missionIndex];
+
+function selectMode(mode){
+  APP.playMode = mode;
+  document.body.classList.remove('lite-mode','comp-mode');
+  if(mode==='lite') document.body.classList.add('lite-mode');
+  if(mode==='competition') document.body.classList.add('comp-mode');
+  document.querySelectorAll('#modeRow .modeCard').forEach(card=>card.classList.toggle('active', card.dataset.mode===mode));
+  byId('compBox').classList.toggle('hidden', mode!=='competition');
+  updateModeText();
+}
+window.selectMode = selectMode;
+function updateModeText(){
+  const modeText = APP.playMode==='lite'
+    ? '3rd Grade Lite keeps the challenge fun with bigger text, audio help, and clearer focus.'
+    : APP.playMode==='competition'
+    ? 'Competition Mode is on. Build XP, chase streaks, and try to beat the rival board.'
+    : 'Choose your player style, launch a mission, read two texts, prove your answers with evidence, build your response, and finish with a victory screen that feels like a game.';
+  const h1 = document.querySelector('#landing .portal h1');
+  const p = document.querySelector('#landing .portal p');
+  if(h1) h1.textContent = APP.playMode==='lite' ? 'PM3 Countdown Lite Mission Portal' : APP.playMode==='competition' ? 'PM3 Countdown Competition Portal' : 'PM3 Countdown Mission Portal';
+  if(p) p.textContent = modeText;
+  byId('landingRaceLabel').textContent = APP.playMode==='competition' ? `Beat ${APP.rivalXP} XP to top the board.` : 'Beat 120 XP to top the board.';
+}
+function readPassage(which){
+  try{ stopReading(); }catch(e){}
+  const text = which==='A' ? mission().texts.A : mission().texts.B;
+  if(!('speechSynthesis' in window)){ toast('Read-aloud is not supported in this browser.'); return; }
+  const utter = new SpeechSynthesisUtterance(text.replace(/Text [AB]: /,''));
+  utter.rate = APP.playMode==='lite' ? 0.9 : 1;
+  utter.pitch = 1;
+  speechSynthesis.speak(utter);
+  toast(`Reading Text ${which}`);
+}
+window.readPassage = readPassage;
+function stopReading(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+window.stopReading = stopReading;
+
+function toast(msg){
+  const t = byId('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+function showOnly(id){
+  screens.forEach(s=>byId(s).classList.add('hidden'));
+  byId(id).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function rankFromXP(xp){
+  if(xp >= 240) return 'Legend';
+  if(xp >= 170) return 'Champion';
+  if(xp >= 110) return 'Scholar';
+  if(xp >= 60) return 'Explorer+';
+  return 'Explorer';
+}
+
+function nextRankData(xp){
+  if(xp < 60) return {current:'Explorer', next:'Explorer+', floor:0, target:60};
+  if(xp < 110) return {current:'Explorer+', next:'Scholar', floor:60, target:110};
+  if(xp < 170) return {current:'Scholar', next:'Champion', floor:110, target:170};
+  if(xp < 240) return {current:'Champion', next:'Legend', floor:170, target:240};
+  return {current:'Legend', next:'Maxed', floor:240, target:240};
+}
+function showXpFloat(amount, label='XP'){
+  const layer = byId('xpFloatLayer');
+  if(!layer) return;
+  const node = document.createElement('div');
+  node.className = 'xpFloat';
+  node.textContent = `+${amount} ${label}`;
+  layer.appendChild(node);
+  setTimeout(()=>node.remove(), 980);
+}
+function updateHud(){
+  byId('xp').textContent = APP.xp;
+  byId('streak').textContent = APP.streak;
+  byId('rank').textContent = rankFromXP(APP.xp);
+  byId('progressText').textContent = `${APP.score}/${mission().questions.length}`;
+  byId('path').textContent = APP.path;
+  byId('timer').textContent = formatTime(APP.timerSeconds);
+  byId('masteryCount').textContent = APP.mastery;
+  byId('retryCount').textContent = APP.retryTokens;
+  byId('adaptiveLevel').textContent = APP.path;
+  byId('energyChip').textContent = `Energy: ${APP.energy}%`;
+  byId('powerMeter').textContent =
+    APP.streak >= 3 ? 'Hot Streak' :
+    APP.streak === 2 ? 'Momentum' :
+    APP.streak === 1 ? 'Warming Up' : 'Calm Start';
+  const fill = byId('landingRaceFill'); if(fill) fill.style.width = Math.max(10, Math.min(100, (APP.xp / APP.rivalXP) * 100)) + '%';
+  byId('comboText').textContent =
+    APP.streak >= 3 ? 'Fire combo active. Keep it going.' :
+    APP.streak === 2 ? 'Two in a row. Momentum rising.' :
+    APP.streak === 1 ? 'Nice start. One correct answer.' :
+    'No combo yet.';
+
+  const streakChip = byId('streakChip');
+  const streakFireCard = byId('streakFireCard');
+  [streakChip, streakFireCard].forEach(el=>{
+    if(!el) return;
+    el.classList.remove('hot','blaze');
+    if(APP.streak >= 3) el.classList.add('blaze');
+    else if(APP.streak >= 2) el.classList.add('hot');
+  });
+  ['fire1','fire2','fire3'].forEach((id,idx)=>{
+    const el = byId(id); if(el) el.classList.toggle('on', APP.streak > idx);
+  });
+  const fireLabel = byId('streakFireLabel');
+  if(fireLabel){
+    fireLabel.textContent =
+      APP.streak >= 3 ? '🔥 Power Mode' :
+      APP.streak === 2 ? '⚡ Momentum x2' :
+      APP.streak === 1 ? '✨ Warm-Up' : 'Calm Start';
+  }
+  const rankData = nextRankData(APP.xp);
+  const rankTrackFill = byId('rankTrackFill');
+  const rankTrackLabel = byId('rankTrackLabel');
+  const rankTrackText = byId('rankTrackText');
+  if(rankTrackFill){
+    const pct = rankData.target === rankData.floor ? 100 : ((APP.xp - rankData.floor) / (rankData.target - rankData.floor)) * 100;
+    rankTrackFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+  if(rankTrackLabel) rankTrackLabel.textContent = `${rankData.current} → ${rankData.next}`;
+  if(rankTrackText){
+    rankTrackText.textContent = rankData.next === 'Maxed' ? 'All ranks unlocked' : `${rankData.target - APP.xp} XP to next rank`;
+  }
+  const nextRewardCard = byId('nextRewardCard');
+  if(nextRewardCard){
+    nextRewardCard.textContent =
+      APP.streak >= 3 ? '🏆 Power mode is live. Keep the streak alive.' :
+      APP.streak === 2 ? '🎁 1 more correct unlocks power mode.' :
+      APP.streak === 1 ? '✨ 1 more correct unlocks a burst.' :
+      '🎁 2 correct in a row unlocks a burst.';
+  }
+}
+function formatTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  return `${m}:${s}`;
+}
+function startTimer(){
+  clearInterval(APP.timerHandle);
+  APP.timerSeconds = 0;
+  APP.questionStart = Date.now();
+  APP.timerHandle = setInterval(()=>{
+    APP.timerSeconds += 1;
+    byId('timer').textContent = formatTime(APP.timerSeconds);
+  },1000);
+}
+function stopTimer(){ clearInterval(APP.timerHandle); }
+
+function shuffleQuestion(q){
+  const items = q.choices.map((text,idx)=>({text,idx}));
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  const answer = Array.isArray(q.answer)
+    ? q.answer.map(a=>items.findIndex(x=>x.idx===a))
+    : items.findIndex(x=>x.idx===q.answer);
+  return {...q, choices:items.map(x=>x.text), answer};
+}
+function sameSet(a,b){
+  return JSON.stringify([...a].sort((x,y)=>x-y)) === JSON.stringify([...b].sort((x,y)=>x-y));
+}
+function updateLeaderLanding(){
+  const sample = [
+    ['Maya', 212, 'Legend'],
+    ['Jalen', 174, 'Champion'],
+    ['Nia', 132, 'Scholar'],
+    ['King', 96, 'Explorer+']
+  ];
+  byId('leaderBoardLanding').innerHTML = sample.map((row,i)=>`<div class="leaderRow"><span>#${i+1} ${row[0]}</span><span>${row[1]} XP · ${row[2]}</span></div>`).join('');
+}
+function renderAvatars(){
+  const row = byId('avatarRow');
+  row.innerHTML = AVATARS.map(a=>`<div class="avatarTile ${a.id===APP.avatarId?'active':''}" onclick="selectAvatar('${a.id}')">${a.icon}<br>${a.name}</div>`).join('');
+  const current = AVATARS.find(a=>a.id===APP.avatarId);
+  byId('avatarBoost').textContent = current.boost;
+}
+function selectAvatar(id){
+  APP.avatarId = id;
+  renderAvatars();
+  toast(`${AVATARS.find(a=>a.id===id).name} selected`);
+}
+window.selectAvatar = selectAvatar;
+
+function initMissionOptions(){
+  byId('missionSelect').innerHTML = MISSIONS.map((m,i)=>`<option value="${i}">${m.title}</option>`).join('');
+  renderMissionLobby();
+}
+function renderMissionLobby(){
+  const box = byId('missionLobby');
+  box.innerHTML = MISSIONS.map((m,i)=>`<div class="missionTile ${APP.missionIndex===i?'active':''}">
+      <h3>${m.title}</h3>
+      <div class="miniStat">Skill: ${m.skill}</div>
+      <div class="miniStat">Band: ${m.grade_band}</div>
+      <button class="btn ${APP.missionIndex===i?'gold':'gray'}" onclick="pickMission(${i})">${APP.missionIndex===i?'Selected':'Choose Mission'}</button>
+    </div>`).join('');
+  byId('missionSelect').value = String(APP.missionIndex);
+}
+function pickMission(i){
+  APP.missionIndex = i;
+  renderMissionLobby();
+  toast(`Mission selected: ${MISSIONS[i].title}`);
+}
+window.pickMission = pickMission;
+
+function fillMission(){
+  const m = mission();
+  byId('missionKicker').textContent = `${m.grade_band} • ${m.skill}`;
+  byId('missionTitle').textContent = m.title;
+  byId('missionChip').textContent = m.title.split('—')[0].trim();
+  byId('skillChip').textContent = m.skill;
+  byId('playerChip').textContent = `${student()} · ${AVATARS.find(a=>a.id===APP.avatarId).name}`;
+  const anchors = APP.playMode==='lite' ? m.anchor.slice(0,2) : m.anchor;
+  byId('anchorList').innerHTML = anchors.map(x=>`<li>${x}</li>`).join('');
+  byId('passageA').innerHTML = m.texts.A.replace(/\n/g,'<br>');
+  byId('passageB').innerHTML = m.texts.B.replace(/\n/g,'<br>');
+  byId('promptBox').innerHTML = `<b>Prompt:</b> ${m.prompt}`;
+  byId('rewardGoal').textContent = APP.playMode==='competition' ? 'Race the rival board. 2 in a row = burst. 3 in a row = power mode.' : '2 in a row = burst. 3 in a row = power mode.';
+  byId('playerChip').textContent = `${student()} · ${AVATARS.find(a=>a.id===APP.avatarId).name}${APP.playMode==='lite' ? ' · Lite' : APP.playMode==='competition' ? ' · Competition' : ''}`;
+  const goalPills = document.querySelectorAll('.focusPill span');
+  if(APP.playMode==='lite' && goalPills[0]) goalPills[0].textContent = 'Find the big idea with support and read-aloud help.';
+  if(APP.playMode==='competition' && goalPills[0]) goalPills[0].textContent = `Beat ${APP.rivalName} and finish above ${APP.rivalXP} XP.`;
+}
+
+
+function setMode(mode){
+  APP.mode = mode;
+  byId('highlightBtn').classList.toggle('active', mode==='highlight');
+  byId('underlineBtn').classList.toggle('active', mode==='underline');
+  if(mode==='clear'){ clearMarks(); }
+}
+window.setMode = setMode;
+
+function clearMarks(){
+  ['passageA','passageB'].forEach(id=>{
+    const el = byId(id);
+    el.innerHTML = el.innerHTML.replace(/<mark class="userHi">/g,'').replace(/<\/mark>/g,'').replace(/<span class="uLine">/g,'').replace(/<\/span>/g,'');
+  });
+  toast('Evidence marks cleared');
+}
+function wrapSelection(tagName, className){
+  const sel = window.getSelection();
+  if(!sel || sel.rangeCount===0 || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  const common = range.commonAncestorContainer.nodeType===1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+  if(!common || !common.closest('.selectable')) return;
+  const wrapper = document.createElement(tagName);
+  if(className) wrapper.className = className;
+  try{
+    range.surroundContents(wrapper);
+    sel.removeAllRanges();
+  }catch(e){
+    toast('Try highlighting a shorter piece of evidence.');
+  }
+}
+document.addEventListener('mouseup', ()=>{
+  if(APP.mode==='highlight') wrapSelection('mark','userHi');
+  else if(APP.mode==='underline') wrapSelection('span','uLine');
+});
+
+function buildProgress(){
+  const dots = byId('dots');
+  dots.innerHTML = '';
+  for(let i=0;i<mission().questions.length;i++){
+    const d = document.createElement('div');
+    d.className = 'dot ' + (i < APP.qIndex ? 'done' : i===APP.qIndex ? 'active' : '');
+    dots.appendChild(d);
+  }
+}
+function renderQuestion(){
+  buildProgress();
+  APP.selected = [];
+  APP.answered = false;
+  APP.questionStart = Date.now();
+  const q = APP.readingQs[APP.qIndex];
+  byId('stem').textContent = q.stem;
+  const box = byId('choices');
+  box.innerHTML = '';
+  q.choices.forEach((choice,i)=>{
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.innerHTML = `<div class="letter">${String.fromCharCode(65+i)}</div><div class="answerLead">${choice}</div>`;
+    div.onclick = ()=>selectReading(i, div, !!q.multi);
+    box.appendChild(div);
+  });
+  byId('feedback').className = 'hidden';
+  byId('feedback').innerHTML = '';
+  const btn = byId('nextBtn');
+  btn.textContent = 'Check Answer';
+  btn.disabled = true;
+  byId('timerMsg').textContent = APP.playMode==='lite' ? 'Take your time. Use the read-aloud buttons if needed.' : 'Read first, then lock in your answer.';
+  byId('questionCount').textContent = `Question ${APP.qIndex+1} of ${APP.readingQs.length}`;
+  const qp = document.querySelector('.questionPanel'); if(qp){ qp.classList.remove('energyFlash'); void qp.offsetWidth; qp.classList.add('energyFlash'); }
+}
+function selectReading(index, el, multi){
+  if(APP.answered) return;
+  const all = [...document.querySelectorAll('#choices .choice')];
+  if(multi){
+    if(APP.selected.includes(index)){
+      APP.selected = APP.selected.filter(x=>x!==index);
+      el.classList.remove('sel');
+    }else{
+      APP.selected.push(index);
+      el.classList.add('sel');
+    }
+  }else{
+    APP.selected = [index];
+    all.forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  byId('nextBtn').disabled = APP.selected.length===0;
+  el.classList.add('choicePulse'); setTimeout(()=>el.classList.remove('choicePulse'),420);
+  playSfx('select');
+}
+
+function awardXP(base){
+  const streakBonus = APP.streak>=3 ? 12 : APP.streak===2 ? 6 : APP.streak===1 ? 3 : 0;
+  const gain = base + streakBonus;
+  APP.xp += gain;
+  return gain;
+}
+function setAdaptivePath(){
+  if(APP.retryTokens >= 2 || APP.fastFlags >= 2) APP.path = 'Guided Support';
+  else if(APP.mastery >= 3) APP.path = 'Challenge Ready';
+  else APP.path = 'On-Level';
+}
+
+let audioCtx;
+function playSfx(type){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const notes = type==='good' ? [523.25,659.25,783.99] : type==='bad' ? [220,196] : [440,554.37];
+    notes.forEach((freq,idx)=>{
+      const o=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+      o.type = type==='bad' ? 'sawtooth' : 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now + idx*0.05);
+      g.gain.exponentialRampToValueAtTime(type==='bad'?0.018:0.04, now + idx*0.05 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + idx*0.05 + (type==='select'?0.08:0.16));
+      o.connect(g).connect(audioCtx.destination);
+      o.start(now + idx*0.05);
+      o.stop(now + idx*0.05 + (type==='select'?0.09:0.18));
+    });
+  }catch(e){}
+}
+
+function showConfetti(){
+  const box = byId('confetti');
+  box.classList.remove('hidden');
+  box.innerHTML = '';
+  const pieces = 28;
+  for(let i=0;i<pieces;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.background = ['#ffd86b','#2fc46f','#20b4c1','#7a63ff','#ff7d7d'][Math.floor(Math.random()*5)];
+    p.style.animationDuration = (1.7 + Math.random()*1.3)+'s';
+    box.appendChild(p);
+  }
+  setTimeout(()=>{box.classList.add('hidden'); box.innerHTML='';}, 2200);
+}
+function showSpark(){
+  const box = byId('spark');
+  box.classList.remove('hidden');
+  box.innerHTML = '';
+  for(let i=0;i<18;i++){
+    const s = document.createElement('div');
+    s.className = 'spark-dot';
+    s.style.left = (45 + Math.random()*10) + 'vw';
+    s.style.top = (40 + Math.random()*8) + 'vh';
+    s.style.setProperty('--dx', `${-120 + Math.random()*240}px`);
+    s.style.setProperty('--dy', `${-120 + Math.random()*240}px`);
+    box.appendChild(s);
+  }
+  setTimeout(()=>{box.classList.add('hidden'); box.innerHTML='';}, 800);
+}
+function givePositiveFeedback(q, gainedXP=15){
+  const fb = byId('feedback');
+  let praise = '✅ Perfect start!';
+  if(APP.streak >= 3) praise = '🔥 PERFECT! Power mode is live!';
+  else if(APP.streak === 2) praise = '⚡ Great job! Streak boosted!';
+  else praise = '✅ Nice! You locked in the best answer!';
+  fb.className = 'feedback good';
+  fb.innerHTML = `<b>${praise}</b><br>+${gainedXP} XP earned. You matched your answer to the text and kept your mission moving.`;
+  showConfetti();
+  showSpark();
+  showXpFloat(gainedXP, 'XP');
+  playSfx('good');
+}
+function giveCoachingFeedback(q){
+  const fb = byId('feedback');
+  fb.className = 'feedback bad';
+  fb.innerHTML = `<b>⚠️ Close! You are still in the game.</b><br>${q.coach || 'Go back to the text and look for the detail that best supports the answer.'}<br><br><span class="combo">Reread, recover, and rebuild your streak.</span>`;
+  playSfx('bad');
+}
+function checkReading(){
+  if(APP.answered) return nextReading();
+  const q = APP.readingQs[APP.qIndex];
+  const elapsed = Math.round((Date.now()-APP.questionStart)/1000);
+  if(elapsed < 4){
+    APP.fastFlags += 1;
+    byId('timerMsg').innerHTML = '<span style="color:#d94d4d;font-weight:700">Slow down and read carefully.</span>';
+  }else{
+    byId('timerMsg').textContent = `Answer time: ${elapsed}s`;
+  }
+  let correct = false;
+  if(Array.isArray(q.answer)) correct = sameSet(APP.selected, q.answer);
+  else correct = APP.selected[0] === q.answer;
+
+  if(correct){
+    APP.answered = true;
+    APP.score += 1;
+    APP.streak += 1;
+    APP.bestStreak = Math.max(APP.bestStreak, APP.streak);
+    APP.mastery += 1;
+    APP.energy = Math.min(100, APP.energy + 15);
+    const gainedXP = awardXP(15);
+    setAdaptivePath();
+    highlightCorrectAnswers(q.answer);
+    givePositiveFeedback(q, gainedXP);
+    updateHud();
+    byId('rewardBurst').textContent =
+      APP.streak >= 3 ? '🔥 Fire streak bonus unlocked! 1 more big answer can lock a rank-up.' :
+      APP.streak === 2 ? '⚡ Momentum bonus unlocked! 1 more correct = power mode.' :
+      '✨ Great start! 1 more correct unlocks a burst.';
+    byId('nextBtn').textContent = APP.qIndex === APP.readingQs.length-1 ? 'Go to Essay Build →' : 'Next Question →';
+    byId('nextBtn').disabled = false;
+  }else{
+    APP.retryTokens += 1;
+    APP.streak = 0;
+    APP.mastery = 0;
+    APP.energy = Math.max(0, APP.energy - 6);
+    setAdaptivePath();
+    markIncorrectAttempt(q.answer);
+    giveCoachingFeedback(q);
+    updateHud();
+    byId('rewardBurst').textContent = '🛠️ Coaching mode active — reread, recover, and rebuild your streak.';
+    byId('nextBtn').disabled = false;
+    byId('nextBtn').textContent = 'Try Again';
+    APP.answered = false;
+  }
+}
+function highlightCorrectAnswers(ans){
+  const choices = [...document.querySelectorAll('#choices .choice')];
+  if(Array.isArray(ans)) ans.forEach(i=>choices[i]?.classList.add('good'));
+  else choices[ans]?.classList.add('good');
+}
+function markIncorrectAttempt(ans){
+  const choices = [...document.querySelectorAll('#choices .choice')];
+  APP.selected.forEach(i=>choices[i]?.classList.add('bad'));
+  highlightCorrectAnswers(ans);
+}
+function nextReading(){
+  APP.qIndex += 1;
+  if(APP.qIndex >= APP.readingQs.length){
+    buildEssayBank();
+    showOnly('builderScreen');
+    return;
+  }
+  renderQuestion();
+  updateHud();
+}
+function buildEssayBank(){
+  APP.slots = {intro:null, body1:null, body2:null, conclusion:null};
+  ['intro','body1','body2','conclusion'].forEach(section=>{
+    const bank = byId(`bank-${section}`);
+    const slot = byId(`slot-${section}`);
+    slot.innerHTML = `<strong>${section === 'body1' ? 'Body Paragraph 1' : section === 'body2' ? 'Body Paragraph 2' : section.charAt(0).toUpperCase()+section.slice(1)}</strong>`;
+    bank.innerHTML = '';
+    mission().essayBank[section].forEach(text=>{
+      const div = document.createElement('div');
+      div.className = 'bankitem';
+      div.textContent = text;
+      div.onclick = ()=>{
+        APP.slots[section] = text;
+        [...bank.children].forEach(x=>x.classList.remove('used'));
+        div.classList.add('used');
+        slot.innerHTML = `<strong>${section === 'body1' ? 'Body Paragraph 1' : section === 'body2' ? 'Body Paragraph 2' : section.charAt(0).toUpperCase()+section.slice(1)}</strong>${text}`;
+        updateEssayPreview();
+      };
+      bank.appendChild(div);
+    });
+  });
+  updateEssayPreview();
+}
+function updateEssayPreview(){
+  const order = ['intro','body1','body2','conclusion'];
+  const text = order.map(k=>APP.slots[k]).filter(Boolean).join('\n\n');
+  byId('essayPreview').textContent = text || 'Build your response here.';
+  byId('essayNext').disabled = !order.every(k=>APP.slots[k]);
+}
+function renderGrammar(){
+  APP.gSelected = null;
+  APP.gAnswered = false;
+  const g = GRAMMAR[APP.grammarIndex];
+  byId('gStem').textContent = g.stem;
+  const box = byId('gChoices');
+  box.innerHTML = '';
+  g.choices.forEach((choice,i)=>{
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.innerHTML = `<div class="letter">${String.fromCharCode(65+i)}</div><div class="answerLead">${choice}</div>`;
+    div.onclick = ()=>{
+      if(APP.gAnswered) return;
+      APP.gSelected = i;
+      [...box.children].forEach(x=>x.classList.remove('sel'));
+      div.classList.add('sel');
+      byId('gNext').disabled = false;
+    };
+    box.appendChild(div);
+  });
+  byId('gFeedback').className = 'hidden';
+  byId('gFeedback').innerHTML = '';
+  byId('gNext').textContent = 'Check Answer';
+  byId('gNext').disabled = true;
+}
+function checkGrammar(){
+  const g = GRAMMAR[APP.grammarIndex];
+  if(!APP.gAnswered){
+    APP.gAnswered = true;
+    const box = [...document.querySelectorAll('#gChoices .choice')];
+    if(APP.gSelected === g.answer){
+      box[g.answer].classList.add('good');
+      APP.grammarScore += 1;
+      APP.xp += 8;
+      showXpFloat(8, 'XP');
+      byId('gFeedback').className = 'feedback good';
+      byId('gFeedback').innerHTML = '<b>✅ Strong language move!</b><br>+8 XP earned. You powered up your writing with a correct grammar choice.';
+      showSpark();
+    }else{
+      if(APP.gSelected !== null) box[APP.gSelected].classList.add('bad');
+      box[g.answer].classList.add('good');
+      byId('gFeedback').className = 'feedback bad';
+      byId('gFeedback').innerHTML = '<b>Almost.</b><br>The correct answer is highlighted so you can learn it and keep going.';
+    }
+    updateHud();
+    byId('gFeedback').classList.remove('hidden');
+    byId('gNext').disabled = false;
+    byId('gNext').textContent = APP.grammarIndex === GRAMMAR.length-1 ? 'See Results →' : 'Next Grammar →';
+  }else{
+    APP.grammarIndex += 1;
+    if(APP.grammarIndex >= GRAMMAR.length){
+      finishMission();
+    }else{
+      renderGrammar();
+    }
+  }
+}
+function finishMission(){
+  stopTimer();
+  const essayText = ['intro','body1','body2','conclusion'].map(k=>APP.slots[k]).join('\n\n');
+  byId('bigReadingScore').textContent = `${APP.score}/${APP.readingQs.length}`;
+  byId('bigReadingScore').classList.add('victory');
+  byId('rXP').textContent = APP.xp;
+  byId('rStreak').textContent = APP.bestStreak;
+  byId('rLang').textContent = `${APP.grammarScore}/${GRAMMAR.length}`;
+  byId('rRank').textContent = rankFromXP(APP.xp);
+  byId('rFlag').textContent = APP.fastFlags ? 'Yes' : 'No';
+  byId('studentEssay').textContent = essayText;
+  let copy = '';
+  if(APP.score >= 7) copy = `${student()}, you crushed the countdown. Your focus, evidence work, and momentum made this run feel elite.`;
+  else if(APP.score >= 5) copy = `${student()}, strong effort. You built good momentum and finished the mission with proof-based thinking.`;
+  else copy = `${student()}, you stayed in the mission and kept working. That persistence matters. Another round can raise your score fast.`;
+  byId('resultCopy').textContent = copy;
+  byId('resultsTitle').textContent = APP.score >= 7 ? '🏆 Victory Portal Unlocked!' : `${mission().title} Results`;
+  const beatRival = APP.xp >= APP.rivalXP;
+  byId('compResults').innerHTML = APP.playMode==='competition'
+    ? `<div class="leaderRow"><span>Rival Board</span><span>${APP.rivalName} · ${APP.rivalXP} XP</span></div><div class="leaderRow"><span>Your Run</span><span>${student()} · ${APP.xp} XP</span></div><div class="leaderRow"><span>Result</span><span>${beatRival ? '🏆 You beat the board!' : '⚡ One more run can top the board.'}</span></div>`
+    : APP.playMode==='lite'
+    ? '3rd Grade Lite completed. Bigger text, read-aloud support, and game coaching stayed active this run.'
+    : 'Competition mode not active for this run.';
+  byId('tracker').textContent =
+`Player: ${student()}
+Avatar: ${AVATARS.find(a=>a.id===APP.avatarId).name}
+Mission: ${mission().title}
+Mode: ${APP.playMode}
+Reading Score: ${APP.score}/${APP.readingQs.length}
+Grammar Score: ${APP.grammarScore}/${GRAMMAR.length}
+XP: ${APP.xp}
+Best Streak: ${APP.bestStreak}
+Path: ${APP.path}
+Pace Flag: ${APP.fastFlags ? 'Yes' : 'No'}
+Time: ${formatTime(APP.timerSeconds)}
+
+Winning Notes:
+- Countdown energy increased to ${APP.energy}%
+- Retry tokens used: ${APP.retryTokens}
+- Rank earned: ${rankFromXP(APP.xp)}
+- Rival board: ${APP.rivalName} / ${APP.rivalXP} XP
+`;
+  const resultsCard = document.querySelector('#resultsScreen .results');
+  if(resultsCard) resultsCard.classList.add('victoryGlow');
+  showOnly('resultsScreen');
+  showConfetti();
+  showSpark();
+}
+function resetMissionState(){
+  APP.teamName = byId('teamName') ? byId('teamName').value.trim() : '';
+  APP.compGoal = byId('compGoal') ? byId('compGoal').value : 'rival';
+  APP.rivalXP = APP.playMode==='competition' ? 110 + Math.floor(Math.random()*31) : 120;
+  APP.rivalName = APP.teamName ? `${APP.teamName} Rival` : ['Sky Rockets','Comet Crew','Lightning Legends'][Math.floor(Math.random()*3)];
+  APP.qIndex=0; APP.score=0; APP.selected=[]; APP.answered=false; APP.xp=0; APP.streak=0; APP.bestStreak=0;
+  APP.mastery=0; APP.retryTokens=0; APP.path='On-Level'; APP.timerSeconds=0; APP.fastFlags=0; APP.energy=0;
+  APP.readingQs = mission().questions.map(shuffleQuestion);
+  APP.grammarIndex=0; APP.grammarScore=0; APP.gSelected=null; APP.gAnswered=false;
+  APP.slots={intro:null,body1:null,body2:null,conclusion:null};
+}
+function beginMission(){
+  if(!byId('studentName').value.trim()){ toast('Enter student name first'); return; }
+  document.body.classList.remove('lite-mode','comp-mode');
+  if(APP.playMode==='lite') document.body.classList.add('lite-mode');
+  if(APP.playMode==='competition') document.body.classList.add('comp-mode');
+  APP.missionIndex = Number(byId('missionSelect').value);
+  resetMissionState();
+  fillMission();
+  updateHud();
+  startTimer();
+  renderQuestion();
+  showOnly('readingScreen');
+}
+function restart(){
+  stopTimer();
+  renderMissionLobby();
+  showOnly('landing');
+}
+function copyTracker(){
+  navigator.clipboard.writeText(byId('tracker').textContent).then(()=>toast('Results copied')).catch(()=>toast('Could not copy automatically'));
+}
+
+byId('beginBtn').addEventListener('click', beginMission);
+byId('nextBtn').addEventListener('click', ()=>{
+  const btn = byId('nextBtn');
+  if(btn.textContent.includes('Try Again')){
+    renderQuestion();
+    updateHud();
+  }else if(btn.textContent.includes('Next Question') || btn.textContent.includes('Go to Essay Build')){
+    nextReading();
+  }else{
+    checkReading();
+  }
+});
+byId('essayNext').addEventListener('click', ()=>{ renderGrammar(); showOnly('grammarScreen'); });
+byId('gNext').addEventListener('click', checkGrammar);
+byId('restart').addEventListener('click', restart);
+byId('copyTracker').addEventListener('click', copyTracker);
+byId('missionSelect').addEventListener('change', e=>{ APP.missionIndex = Number(e.target.value); renderMissionLobby(); });
+
+initMissionOptions();
+renderAvatars();
+updateLeaderLanding();
+selectMode('standard');
+updateHud();
+</script>
+</body>
+</html>
